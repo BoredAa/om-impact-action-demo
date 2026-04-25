@@ -1,0 +1,63 @@
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  impact-analysis:
+    runs-on: [self-hosted, Windows, x64]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run OpenMetadata impact analysis
+        id: impact
+        uses: Ishaan2053/openmetadata-github-action@main
+        with:
+          openmetadata-endpoint: http://localhost:8585
+          allow-insecure-local-endpoints: "true"
+          auth-token: ${{ secrets.OPENMETADATA_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          operating-mode: balanced
+          lineage-provider: api
+          max-lineage-depth: "3"
+          strict-sql-parse: "false"
+
+      - name: Print outputs
+        if: always()
+        shell: powershell
+        env:
+          RISK_LEVEL: ${{ steps.impact.outputs.risk-level }}
+          IMPACTED_ASSET_COUNT: ${{ steps.impact.outputs.impacted-asset-count }}
+          WARNING_COUNT: ${{ steps.impact.outputs.warning-count }}
+          CHANGED_ENTITY_COUNT: ${{ steps.impact.outputs.changed-entity-count }}
+          LOW_CONFIDENCE_ENTITY_COUNT: ${{ steps.impact.outputs.low-confidence-entity-count }}
+          TRUNCATED_ANALYSIS: ${{ steps.impact.outputs.truncated-analysis }}
+          ANALYSIS_STATUS: ${{ steps.impact.outputs.analysis-status }}
+          WARNING_CODE_COUNTS: ${{ steps.impact.outputs.warning-code-counts }}
+          RETRY_OBSERVABILITY: ${{ steps.impact.outputs.retry-observability }}
+          IMPACT_JSON_FILE: ${{ steps.impact.outputs.impact-json-file }}
+        run: |
+          Write-Host ("risk-level=$env:RISK_LEVEL")
+          Write-Host ("impacted-asset-count=$env:IMPACTED_ASSET_COUNT")
+          Write-Host ("warning-count=$env:WARNING_COUNT")
+          Write-Host ("changed-entity-count=$env:CHANGED_ENTITY_COUNT")
+          Write-Host ("low-confidence-entity-count=$env:LOW_CONFIDENCE_ENTITY_COUNT")
+          Write-Host ("truncated-analysis=$env:TRUNCATED_ANALYSIS")
+          Write-Host ("analysis-status=$env:ANALYSIS_STATUS")
+          Write-Host ("warning-code-counts=$env:WARNING_CODE_COUNTS")
+          Write-Host ("retry-observability=$env:RETRY_OBSERVABILITY")
+          Write-Host ("impact-json-file=$env:IMPACT_JSON_FILE")
+
+      - name: Upload impact JSON artifact
+        if: always() && steps.impact.outputs.impact-json-file != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: impact-analysis-json
+          path: ${{ steps.impact.outputs.impact-json-file }}
