@@ -1,86 +1,8 @@
-name: Data Impact Scenario Runner
+﻿name: Data Impact Demo
 
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-  workflow_dispatch:
-    inputs:
-      openmetadata_endpoint:
-        description: OpenMetadata endpoint
-        required: false
-        default: http://localhost:8585
-      lineage_provider:
-        description: api | mcp | auto
-        required: false
-        default: api
-      mcp_endpoint:
-        description: MCP endpoint
-        required: false
-        default: ""
-      strict_sql_parse:
-        description: true | false
-        required: false
-        default: "false"
-      max_lineage_depth:
-        description: Max lineage depth
-        required: false
-        default: "3"
-      max_tracked_files:
-        description: Optional max tracked files
-        required: false
-        default: ""
-      max_entities:
-        description: Optional max entities
-        required: false
-        default: ""
-      max_downstream_assets:
-        description: Optional max downstream assets
-        required: false
-        default: ""
-      request_timeout_ms:
-        description: Optional request timeout ms
-        required: false
-        default: ""
-      max_retries:
-        description: Optional max retries
-        required: false
-        default: ""
-      max_retry_wait_ms:
-        description: Optional max retry wait ms
-        required: false
-        default: ""
-      max_total_retry_wait_ms:
-        description: Optional max total retry wait ms
-        required: false
-        default: ""
-      fail_on_missing_metadata:
-        description: true | false
-        required: false
-        default: "false"
-      ai_summary_enabled:
-        description: true | false
-        required: false
-        default: "false"
-      ai_summary_provider:
-        description: Optional AI provider
-        required: false
-        default: ""
-      ai_summary_model:
-        description: Optional AI model
-        required: false
-        default: ""
-      allowed_endpoint_hosts:
-        description: Optional host allowlist CSV
-        required: false
-        default: ""
-      impact_json_file:
-        description: Optional impact json output path
-        required: false
-        default: ""
-      max_comment_assets:
-        description: Optional max comment assets
-        required: false
-        default: ""
 
 permissions:
   contents: read
@@ -98,32 +20,15 @@ jobs:
 
       - name: Run OpenMetadata impact analysis
         id: impact
-        uses: Ishaan2053/openmetadata-github-action@main
+        uses: Ishaan2053/openmetadata-data-impact-action@main
         with:
-          openmetadata-endpoint: ${{ inputs.openmetadata_endpoint || 'http://localhost:8585' }}
+          openmetadata-endpoint: http://localhost:8585
           allow-insecure-local-endpoints: "true"
           auth-token: ${{ secrets.OPENMETADATA_TOKEN }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           operating-mode: balanced
-          lineage-provider: ${{ inputs.lineage_provider || 'api' }}
-          mcp-endpoint: ${{ inputs.mcp_endpoint }}
-          max-lineage-depth: ${{ inputs.max_lineage_depth || '3' }}
-          strict-sql-parse: ${{ inputs.strict_sql_parse || 'false' }}
-          max-tracked-files: ${{ inputs.max_tracked_files }}
-          max-entities: ${{ inputs.max_entities }}
-          max-downstream-assets: ${{ inputs.max_downstream_assets }}
-          request-timeout-ms: ${{ inputs.request_timeout_ms }}
-          max-retries: ${{ inputs.max_retries }}
-          max-retry-wait-ms: ${{ inputs.max_retry_wait_ms }}
-          max-total-retry-wait-ms: ${{ inputs.max_total_retry_wait_ms }}
-          fail-on-missing-metadata: ${{ inputs.fail_on_missing_metadata || 'false' }}
-          ai-summary-enabled: ${{ inputs.ai_summary_enabled || 'false' }}
-          ai-summary-provider: ${{ inputs.ai_summary_provider }}
-          ai-summary-model: ${{ inputs.ai_summary_model }}
-          ai-summary-api-key: ${{ secrets.AI_SUMMARY_API_KEY }}
-          allowed-endpoint-hosts: ${{ inputs.allowed_endpoint_hosts }}
-          impact-json-file: ${{ inputs.impact_json_file }}
-          max-comment-assets: ${{ inputs.max_comment_assets }}
+          lineage-provider: api
+          max-lineage-depth: "3"
 
       - name: Print outputs
         if: always()
@@ -140,16 +45,16 @@ jobs:
           RETRY_OBSERVABILITY: ${{ steps.impact.outputs.retry-observability }}
           IMPACT_JSON_FILE: ${{ steps.impact.outputs.impact-json-file }}
         run: |
-          Write-Host ("risk-level=$env:RISK_LEVEL")
-          Write-Host ("impacted-asset-count=$env:IMPACTED_ASSET_COUNT")
-          Write-Host ("warning-count=$env:WARNING_COUNT")
-          Write-Host ("changed-entity-count=$env:CHANGED_ENTITY_COUNT")
-          Write-Host ("low-confidence-entity-count=$env:LOW_CONFIDENCE_ENTITY_COUNT")
-          Write-Host ("truncated-analysis=$env:TRUNCATED_ANALYSIS")
-          Write-Host ("analysis-status=$env:ANALYSIS_STATUS")
-          Write-Host ("warning-code-counts=$env:WARNING_CODE_COUNTS")
-          Write-Host ("retry-observability=$env:RETRY_OBSERVABILITY")
-          Write-Host ("impact-json-file=$env:IMPACT_JSON_FILE")
+          Write-Host ("risk-level=")
+          Write-Host ("impacted-asset-count=")
+          Write-Host ("warning-count=")
+          Write-Host ("changed-entity-count=")
+          Write-Host ("low-confidence-entity-count=")
+          Write-Host ("truncated-analysis=")
+          Write-Host ("analysis-status=")
+          Write-Host ("warning-code-counts=")
+          Write-Host ("retry-observability=")
+          Write-Host ("impact-json-file=")
 
       - name: Upload impact JSON artifact
         if: always() && steps.impact.outputs.impact-json-file != ''
