@@ -1,0 +1,3 @@
+﻿"Scenario","Description","Status","Conclusion","PrUrl","RunUrl","ImpactComment","Outputs","Notes"
+"S01","Baseline API mode success on starter-demo lineage","FAILED","failed","","","","","Command failed (1): gh run list --workflow Data Impact Demo --branch test/S01-20260426230852 --limit 10 --json databaseId,status,conclusion,url
+could not find any workflows named Data Impact Demo"
