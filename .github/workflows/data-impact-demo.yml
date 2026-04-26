@@ -1,4 +1,4 @@
-name: Data Impact Scenario Runner
+name: Data Impact Demo
 
 on:
   pull_request:
